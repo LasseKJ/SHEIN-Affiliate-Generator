@@ -140,7 +140,7 @@ export default function OrderedVsWornGenerator() {
             </button>
             {promptFiles && <button type="button" className="copy-button" onClick={() => saveText(promptFiles.all, "PROMPTS.txt")} disabled={busy}>DOWNLOAD PROMPTS</button>}
             {promptFiles && <button type="button" className="copy-button" onClick={() => saveText(promptFiles.master, "MASTER PROMPT.txt")} disabled={busy}>DOWNLOAD MASTER PROMPT FOR CODEX GOAL</button>}
-            {promptFiles && <button type="button" className="copy-button" onClick={copyMasterPrompt} disabled={busy}>COPY MASTER PROMPT</button>
+            {promptFiles && <button type="button" className="copy-button" onClick={copyMasterPrompt} disabled={busy}>COPY MASTER PROMPT</button>}
           </div>
           <div className="clothing-outfit-grid" style={{ marginTop: 18 }}>
             {videos.map((video) => (
