@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ORDERED_VS_WORN_VIDEO_COUNTS, createOrderedVsWornPromptFiles } from "../lib/orderedVsWornPrompts";
+import { ORDERED_VS_WORN_POST_COUNTS, createOrderedVsWornPromptFiles } from "../lib/orderedVsWornPrompts";
 import { createOrderedVsWornZip } from "../lib/orderedVsWornZip";
 
 function saveBlob(blob, filename) {
@@ -21,22 +21,22 @@ function saveText(text, filename) {
 }
 
 export default function OrderedVsWornGenerator() {
-  const [videoCount, setVideoCount] = useState(1);
+  const [postCount, setPostCount] = useState(1);
   const [presentation, setPresentation] = useState("model");
-  const [videos, setVideos] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const busy = loading || downloading;
-  const promptFiles = videos.length ? createOrderedVsWornPromptFiles(videos) : null;
+  const promptFiles = posts.length ? createOrderedVsWornPromptFiles(posts) : null;
 
-  async function downloadZip(selectedVideos) {
+  async function downloadZip(selectedPosts) {
     setDownloading(true);
     setMessage("Collecting product reference images...");
     try {
-      const blob = await createOrderedVsWornZip(selectedVideos, setMessage);
-      saveBlob(blob, "SHEIN What I Ordered " + selectedVideos.length + " Videos.zip");
+      const blob = await createOrderedVsWornZip(selectedPosts, setMessage);
+      saveBlob(blob, "SHEIN What I Ordered " + selectedPosts.length + " Posts.zip");
       setMessage("ZIP file downloaded, with product references, prompts, and master prompt.");
     } catch (downloadError) {
       setError("ZIP download failed, " + downloadError.message);
@@ -48,20 +48,20 @@ export default function OrderedVsWornGenerator() {
 
   async function generate() {
     setLoading(true);
-    setVideos([]);
+    setPosts([]);
     setError("");
     setMessage("Selecting active clothing items from Google Sheets...");
     try {
       const response = await fetch("/api/generateOrderedVsWorn", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoCount, presentation })
+        body: JSON.stringify({ postCount, presentation })
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || "Could not prepare the videos.");
-      if (!Array.isArray(data.videos) || data.videos.length !== videoCount) throw new Error("The requested number of videos could not be prepared.");
-      setVideos(data.videos);
-      await downloadZip(data.videos);
+      if (!response.ok || !data.success) throw new Error(data.error || "Could not prepare the posts.");
+      if (!Array.isArray(data.posts) || data.posts.length !== postCount) throw new Error("The requested number of posts could not be prepared.");
+      setPosts(data.posts);
+      await downloadZip(data.posts);
     } catch (generationError) {
       setError(generationError.message);
       setMessage("");
@@ -93,19 +93,19 @@ export default function OrderedVsWornGenerator() {
       <div className="clothing-hero">
         <div className="eyebrow">SHEIN TRY ON</div>
         <h1>What I ordered from <span>SHEIN</span></h1>
-        <p>vs what it looks like on me. Generate an AI shopping page and outfit image from a product in Google Sheets.</p>
+        <p>vs what it looks like on me. Generate a shopping page and outfit images from three products in Google Sheets.</p>
 
         <div className="clothing-video-count">
-          <div className="selector-label">HOW MANY VIDEOS?</div>
+          <div className="selector-label">HOW MANY POSTS?</div>
           <div className="video-count-grid">
-            {ORDERED_VS_WORN_VIDEO_COUNTS.map((count) => (
+            {ORDERED_VS_WORN_POST_COUNTS.map((count) => (
               <button
                 key={count}
                 type="button"
-                className={"video-count-button " + (videoCount === count ? "selected" : "")}
-                aria-pressed={videoCount === count}
+                className={"video-count-button " + (postCount === count ? "selected" : "")}
+                aria-pressed={postCount === count}
                 disabled={busy}
-                onClick={() => setVideoCount(count)}
+                onClick={() => setPostCount(count)}
               >
                 {count === 7 ? "Week" : count}
               </button>
@@ -128,14 +128,14 @@ export default function OrderedVsWornGenerator() {
         {error && <div className="message" role="alert">{error}</div>}
       </div>
 
-      {videos.length > 0 && (
+      {posts.length > 0 && (
         <section className="clothing-results">
           <div className="results-header">
             <div><div className="section-label">PRODUCTS AND PROMPTS</div><h2>Your generated set</h2></div>
-            <div className="count"><strong>{videos.length}</strong>VIDEOS READY</div>
+            <div className="count"><strong>{posts.length}</strong>POSTS READY</div>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
-            <button type="button" className="copy-button" onClick={() => downloadZip(videos)} disabled={busy}>
+            <button type="button" className="copy-button" onClick={() => downloadZip(posts)} disabled={busy}>
               {downloading ? "DOWNLOADING..." : "DOWNLOAD ZIP AGAIN"}
             </button>
             {promptFiles && <button type="button" className="copy-button" onClick={() => saveText(promptFiles.all, "PROMPTS.txt")} disabled={busy}>DOWNLOAD PROMPTS</button>}
@@ -143,21 +143,29 @@ export default function OrderedVsWornGenerator() {
             {promptFiles && <button type="button" className="copy-button" onClick={copyMasterPrompt} disabled={busy}>COPY MASTER PROMPT</button>}
           </div>
           <div className="clothing-outfit-grid" style={{ marginTop: 18 }}>
-            {videos.map((video) => (
-              <article className="clothing-result-card" key={video.videoNumber}>
-                <img src={video.product.imageUrl} alt={video.product.name} style={{ width: "100%", height: 240, objectFit: "contain", background: "#f7f8f6", borderRadius: 12 }} />
+            {posts.map((post) => (
+              <article className="clothing-result-card" key={post.postNumber}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 12, padding: 12 }}>
+                  {post.products.map((product, index) => (
+                    <div key={product.code} style={{ flex: "1 1 28%", minWidth: 150 }}>
+                      <img src={product.imageUrl} alt={product.name} style={{ width: "100%", height: 190, objectFit: "contain", background: "#f7f8f6", borderRadius: 12 }} />
+                      <div className="clothing-product-info">
+                        <div className="clothing-info-label">ITEM {index + 1}</div>
+                        <div className="clothing-category-name">{product.name}</div>
+                        <div className="clothing-info-grid"><div><span>PRODUCT CODE</span><strong>{product.code}</strong></div></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
                 <div className="clothing-product-info">
-                  <div className="clothing-info-label">VIDEO {video.videoNumber}</div>
-                  <div className="clothing-category-name">{video.product.name}</div>
+                  <div className="clothing-info-label">POST {post.postNumber}</div>
                   <div className="clothing-info-grid">
-                    <div><span>CATEGORY</span><strong>{video.product.category}</strong></div>
-                    <div><span>PRODUCT CODE</span><strong>{video.product.code}</strong></div>
-                    <div><span>PRICE</span><strong>{[video.product.price, video.product.currency].filter(Boolean).join(" ") || "Not supplied"}</strong></div>
-                    <div><span>IMAGE PROMPTS</span><strong>3 prompts, with a master prompt</strong></div>
+                    <div><span>PRODUCTS</span><strong>3 different items</strong></div>
+                    <div><span>IMAGES</span><strong>7 images</strong></div>
                   </div>
                   <div className="section-label" style={{ marginTop: 18 }}>QUICK COPY</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {video.images.map((image) => (
+                    {post.images.map((image) => (
                       <button type="button" className="copy-button" key={image.folder} onClick={() => copyPrompt(image.prompt, image.folder)}>{image.folder} PROMPT</button>
                     ))}
                   </div>
