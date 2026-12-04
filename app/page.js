@@ -12,6 +12,7 @@ import SweaterGenerator from "../components/SweaterGenerator";
 import DressGenerator from "../components/DressGenerator";
 import BooBasketGenerator from "../components/BooBasketGenerator";
 import StockingGenerator from "../components/StockingGenerator";
+import OrderedVsWornGenerator from "../components/OrderedVsWornGenerator";
 import ChristmasWishListGenerator from "../components/ChristmasWishListGenerator";
 
 export default function Home() {
@@ -38,6 +39,7 @@ export default function Home() {
             <button className={`content-type-button ${contentType === "christmasWishList" ? "active" : ""}`} onClick={() => changeContentType("christmasWishList")} type="button"><span>CHRISTMAS WISH LIST</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "squishy" ? "active" : ""}`} onClick={() => changeContentType("squishy")} type="button"><span>SQUISHY POST</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "clothing" ? "active" : ""}`} onClick={() => changeContentType("clothing")} type="button"><span>CLOTHING</span><span className="selector-arrow">→</span></button>
+            <button className={`content-type-button ${contentType === "orderedVsWorn" ? "active" : ""}`} onClick={() => changeContentType("orderedVsWorn")} type="button"><span>WHAT I ORDERED</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "phoneCases" ? "active" : ""}`} onClick={() => changeContentType("phoneCases")} type="button"><span>PHONE CASES</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "essentials" ? "active" : ""}`} onClick={() => changeContentType("essentials")} type="button"><span>ESSENTIALS</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "sweaters" ? "active" : ""}`} onClick={() => changeContentType("sweaters")} type="button"><span>SWEATERS</span><span className="selector-arrow">→</span></button>
@@ -74,6 +76,7 @@ export default function Home() {
             {clothingCategory === "Winter" && <WinterGenerator />}
           </section>
         )}
+        {contentType === "orderedVsWorn" && <OrderedVsWornGenerator />}
       </div>
     </main>
   );
