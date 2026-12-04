@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ORDERED_VS_WORN_VIDEO_COUNTS } from "../lib/orderedVsWornPrompts";
+import { ORDERED_VS_WORN_VIDEO_COUNTS, createOrderedVsWornPromptFiles } from "../lib/orderedVsWornPrompts";
 import { createOrderedVsWornZip } from "../lib/orderedVsWornZip";
 
 function saveBlob(blob, filename) {
@@ -16,6 +16,10 @@ function saveBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function saveText(text, filename) {
+  saveBlob(new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" }), filename);
+}
+
 export default function OrderedVsWornGenerator() {
   const [videoCount, setVideoCount] = useState(1);
   const [presentation, setPresentation] = useState("model");
@@ -25,6 +29,7 @@ export default function OrderedVsWornGenerator() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const busy = loading || downloading;
+  const promptFiles = videos.length ? createOrderedVsWornPromptFiles(videos) : null;
 
   async function downloadZip(selectedVideos) {
     setDownloading(true);
@@ -120,9 +125,13 @@ export default function OrderedVsWornGenerator() {
             <div><div className="section-label">PRODUCTS AND PROMPTS</div><h2>Your generated set</h2></div>
             <div className="count"><strong>{videos.length}</strong>VIDEOS READY</div>
           </div>
-          <button type="button" className="copy-button" onClick={() => downloadZip(videos)} disabled={busy}>
-            {downloading ? "DOWNLOADING..." : "DOWNLOAD ZIP AGAIN"}
-          </button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
+            <button type="button" className="copy-button" onClick={() => downloadZip(videos)} disabled={busy}>
+              {downloading ? "DOWNLOADING..." : "DOWNLOAD ZIP AGAIN"}
+            </button>
+            {promptFiles && <button type="button" className="copy-button" onClick={() => saveText(promptFiles.all, "PROMPTS.txt")} disabled={busy}>DOWNLOAD PROMPTS</button>}
+            {promptFiles && <button type="button" className="copy-button" onClick={() => saveText(promptFiles.master, "MASTER PROMPT.txt")} disabled={busy}>DOWNLOAD MASTER PROMPT FOR CODEX GOAL</button>}
+          </div>
           <div className="clothing-outfit-grid" style={{ marginTop: 18 }}>
             {videos.map((video) => (
               <article className="clothing-result-card" key={video.videoNumber}>
