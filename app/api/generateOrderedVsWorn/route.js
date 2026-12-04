@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOrderedVsWornProducts } from "../../../lib/googleSheetsClothing";
+import { getOrderedVsWornProducts, getOrderedVsWornTemplate } from "../../../lib/googleSheetsClothing";
 import { ORDERED_VS_WORN_VIDEO_COUNTS, generateOrderedVsWornVideos } from "../../../lib/orderedVsWornPrompts";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +17,11 @@ export async function POST(request) {
   }
 
   try {
-    const products = await getOrderedVsWornProducts(videoCount);
-    const videos = generateOrderedVsWornVideos(products, presentation);
+    const [products, template] = await Promise.all([
+      getOrderedVsWornProducts(videoCount),
+      getOrderedVsWornTemplate()
+    ]);
+    const videos = generateOrderedVsWornVideos(products, presentation, template.imageUrl);
     return NextResponse.json({ success: true, videos });
   } catch (error) {
     console.error("Ordered versus worn generation failed:", error);
