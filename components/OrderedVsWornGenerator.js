@@ -79,7 +79,7 @@ export default function OrderedVsWornGenerator() {
       <div className="clothing-hero">
         <div className="eyebrow">SHEIN TRY ON</div>
         <h1>What I ordered from <span>SHEIN</span></h1>
-        <p>Generate an AI shopping page and an AI outfit image from a product in your Google Sheets database.</p>
+        <p>vs what it looks like on me. Generate an AI shopping page and outfit image from a product in Google Sheets.</p>
 
         <div className="clothing-video-count">
           <div className="selector-label">HOW MANY VIDEOS?</div>
