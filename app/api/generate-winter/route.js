@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { generateWinterVideos } from "../../../lib/winterOutfits";
 import { getNewUserSlideTemplate } from "../../../lib/googleSheetsClothing";
+import { MAX_WINTER_POST_COUNT } from "../../../lib/winterConfig";
 import { createWinterPrompts, createWinterCoverPrompt } from "../../../lib/winterPrompts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-const ALLOWED_VIDEO_COUNTS = [1, 2, 4, 7, 8];
 
 function serializeProduct(product) {
   return {
@@ -23,11 +23,13 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const category = body?.category || "";
-    const videoCount = Number(body?.videoCount || 1);
+    const postCount = Number(body?.postCount ?? body?.videoCount ?? 1);
     if (category !== "Winter") throw new Error("There is only Winter support in this route.");
-    if (!ALLOWED_VIDEO_COUNTS.includes(videoCount)) throw new Error("Choose 1, 2, 4, 7 (Week) or 8 videos.");
+    if (!Number.isInteger(postCount) || postCount < 1 || postCount > MAX_WINTER_POST_COUNT) {
+      throw new Error(`Choose a whole number from 1 to ${MAX_WINTER_POST_COUNT} posts.`);
+    }
 
-    const videos = await generateWinterVideos(videoCount);
+    const videos = await generateWinterVideos(postCount);
     const newUserSlideTemplate = await getNewUserSlideTemplate();
     const results = videos.map(video => {
       const outfits = video.outfits.map((outfit, outfitIndex) => {
