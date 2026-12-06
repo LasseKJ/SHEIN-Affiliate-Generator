@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateWinterVideos } from "../../../lib/winterOutfits";
+import { getNewUserSlideTemplate } from "../../../lib/googleSheetsClothing";
 import { createWinterPrompts, createWinterCoverPrompt } from "../../../lib/winterPrompts";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export async function POST(request) {
     if (!ALLOWED_VIDEO_COUNTS.includes(videoCount)) throw new Error("Choose 1, 2, 4, 7 (Week) or 8 videos.");
 
     const videos = await generateWinterVideos(videoCount);
+    const newUserSlideTemplate = await getNewUserSlideTemplate();
     const results = videos.map(video => {
       const outfits = video.outfits.map((outfit, outfitIndex) => {
         const prompts = createWinterPrompts(outfit, outfitIndex * 2 + 1);
@@ -66,8 +68,9 @@ export async function POST(request) {
       category: "Winter",
       videoCount,
       totalVideos: results.length,
-      totalImages: results.length * 5,
+      totalImages: results.length * 6,
       totalPrompts: results.length * 5,
+      newUserSlideTemplate: serializeProduct(newUserSlideTemplate),
       videos: results
     });
   } catch (error) {
