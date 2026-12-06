@@ -43,7 +43,12 @@ export async function POST(request) {
           }
         };
       });
-      const coverPrompt = createWinterCoverPrompt();
+      const coverProducts = outfits.flatMap(outfit => [
+        outfit.products.top,
+        outfit.products.bottom,
+        outfit.products.accessory
+      ]);
+      const coverPrompt = createWinterCoverPrompt(video.outfits);
       return {
         videoNumber: video.videoNumber,
         prompts: [
@@ -51,7 +56,7 @@ export async function POST(request) {
           ...outfits.flatMap(outfit => [outfit.modelPrompt, outfit.flatLayPrompt])
         ],
         coverPrompt,
-        coverProducts: [],
+        coverProducts,
         outfits
       };
     });
