@@ -125,7 +125,9 @@ export default function WinterGenerator() {
 
       setVideos(data.videos);
 
-      const zipBlob = await createChatGPTZip("winter", data.videos, setMessage);
+      const zipBlob = await createChatGPTZip("winter", data.videos, setMessage, {
+        newUserSlideUrl: data.newUserSlideTemplate?.imageUrl
+      });
 
       const url =
         URL.createObjectURL(
@@ -155,7 +157,7 @@ export default function WinterGenerator() {
       }, 1000);
 
       setMessage(
-        `Complete, ${videoCount} Winter video${videoCount === 1 ? "" : "s"} with ${videoCount * 6} prompts generated.`
+        `Complete, ${videoCount} Winter video${videoCount === 1 ? "" : "s"}: ${videoCount * 5} prompts generated, with the NewUserSlide as the last image in every video.`
       );
     } catch (error) {
       console.error(
