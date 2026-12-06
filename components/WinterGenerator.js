@@ -3,14 +3,7 @@
 import { useState } from "react";
 import ChatGPTExport from "./ChatGPTExport";
 import { createChatGPTZip } from "../lib/chatGPTExport";
-
-const VIDEO_COUNTS = [
-  1,
-  2,
-  4,
-  7,
-  8
-];
+import { MAX_WINTER_POST_COUNT } from "../lib/winterConfig";
 
 const IMAGE_NUMBERS = [1, 2, 3, 4, 5];
 const promptColumnLabel = number => ["FORSIDE", "OUTFIT 1", "KODER 1", "OUTFIT 2", "KODER 2"][number - 1];
@@ -22,8 +15,8 @@ export default function WinterGenerator() {
   const [message, setMessage] =
     useState("");
 
-  const [videoCount, setVideoCount] =
-    useState(1);
+  const [postCount, setPostCount] =
+    useState("1");
 
   const [videos, setVideos] =
     useState([]);
@@ -66,11 +59,17 @@ export default function WinterGenerator() {
   }
 
   async function generate() {
+    const requestedPostCount = Number(postCount);
+    if (!Number.isInteger(requestedPostCount) || requestedPostCount < 1 || requestedPostCount > MAX_WINTER_POST_COUNT) {
+      setMessage(`Enter a whole number from 1 to ${MAX_WINTER_POST_COUNT}.`);
+      return;
+    }
+
     setLoading(true);
     setVideos([]);
 
     setMessage(
-      `Selecting products for ${videoCount} Winter video${videoCount === 1 ? "" : "s"}...`
+      `Selecting products for ${requestedPostCount} Winter post${requestedPostCount === 1 ? "" : "s"}...`
     );
 
     try {
@@ -85,7 +84,7 @@ export default function WinterGenerator() {
             },
             body: JSON.stringify({
               category: "Winter",
-              videoCount
+              postCount: requestedPostCount
             })
           }
         );
@@ -116,7 +115,7 @@ export default function WinterGenerator() {
       if (
         !data.success ||
         !Array.isArray(data.videos) ||
-        data.videos.length !== videoCount
+        data.videos.length !== requestedPostCount
       ) {
         throw new Error(
           "Der blev ikke oprettet det valgte antal videoer."
@@ -141,7 +140,7 @@ export default function WinterGenerator() {
 
       link.href = url;
       link.download =
-        `winter-outfits-${videoCount}-videos.zip`;
+        `winter-outfits-${requestedPostCount}-posts.zip`;
       link.style.display =
         "none";
 
@@ -157,7 +156,7 @@ export default function WinterGenerator() {
       }, 1000);
 
       setMessage(
-        `Complete, ${videoCount} Winter video${videoCount === 1 ? "" : "s"}: ${videoCount * 5} prompts generated, with the NewUserSlide as the last image in every video.`
+        `Complete, ${postCount} Winter video${postCount === 1 ? "" : "s"}: ${requestedPostCount * 5} prompts generated, with the NewUserSlide as the last image in every post.`
       );
     } catch (error) {
       console.error(
@@ -188,25 +187,28 @@ export default function WinterGenerator() {
 
         <div className="clothing-video-count">
           <div className="selector-label">
-            HOW MANY VIDEOS?
+            HOW MANY POSTS?
           </div>
 
-          <div className="video-count-grid">
-            {VIDEO_COUNTS.map(
-              (count) => (
-                <button
-                  key={count}
-                  type="button"
-                  className={`video-count-button ${videoCount === count ? "selected" : ""}`}
-                  onClick={() =>
-                    setVideoCount(count)
-                  }
-                  disabled={loading}
-                >
-                  {count === 7 ? "Week" : count}
-                </button>
-              )
-            )}
+          <div className="winter-post-count-field">
+            <input
+              id="winter-post-count"
+              className="winter-post-count-input"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_WINTER_POST_COUNT}
+              step={1}
+              value={postCount}
+              onChange={(event) => setPostCount(event.target.value)}
+              disabled={loading}
+              aria-label="Number of posts"
+            />
+            <span className="winter-post-count-suffix">POSTS</span>
+          </div>
+
+          <div className="winter-post-count-hint">
+            Choose 1–{MAX_WINTER_POST_COUNT} posts
           </div>
         </div>
 
@@ -218,7 +220,7 @@ export default function WinterGenerator() {
           <span>
             {loading
               ? "GENERATING..."
-              : `GENERATE ${videoCount} VIDEO${videoCount === 1 ? "" : "S"}`}
+              : `GENERATE ${postCount} POST${postCount === 1 ? "" : "S"}`}
           </span>
 
           <span className="button-arrow">
