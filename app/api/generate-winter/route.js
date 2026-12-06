@@ -68,7 +68,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       category: "Winter",
-      videoCount,
+      videoCount: results.length,
       totalVideos: results.length,
       totalImages: results.length * 6,
       totalPrompts: results.length * 5,
