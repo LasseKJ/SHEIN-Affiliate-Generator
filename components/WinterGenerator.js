@@ -118,7 +118,7 @@ export default function WinterGenerator() {
         data.videos.length !== requestedPostCount
       ) {
         throw new Error(
-          "Der blev ikke oprettet det valgte antal videoer."
+          "The generator did not create the selected number of posts."
         );
       }
 
@@ -156,7 +156,7 @@ export default function WinterGenerator() {
       }, 1000);
 
       setMessage(
-        `Complete, ${postCount} Winter video${postCount === 1 ? "" : "s"}: ${requestedPostCount * 5} prompts generated, with the NewUserSlide as the last image in every post.`
+        `Complete, ${requestedPostCount} Winter post${requestedPostCount === 1 ? "" : "s"}: ${requestedPostCount * 5} prompts generated, with the NewUserSlide as the last image in every post.`
       );
     } catch (error) {
       console.error(
