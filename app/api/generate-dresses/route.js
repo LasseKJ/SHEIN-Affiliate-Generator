@@ -13,7 +13,7 @@ export async function POST(request) {
   }
 
   try {
-    const products = await getDressProducts();
+    const products = await getDressProducts("PartyDress");
     return NextResponse.json({ videos: generateDressVideos(products, videoCount) });
   } catch (error) {
     console.error("Dress prompt generation failed:", error);
