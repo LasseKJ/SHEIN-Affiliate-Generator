@@ -25,7 +25,7 @@ export default function SweaterGenerator() {
   async function generate() {
     setLoading(true);
     setVideos([]);
-    setMessage(`Selecting sweaters for ${videoCount} video${videoCount === 1 ? "" : "s"}...`);
+    setMessage(`Selecting Christmas sweaters for ${videoCount} video${videoCount === 1 ? "" : "s"}...`);
 
     try {
       const response = await fetch("/api/generate-sweaters", {
@@ -42,12 +42,12 @@ export default function SweaterGenerator() {
       const url = URL.createObjectURL(zipBlob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `sweaters-${videoCount}-videos.zip`;
+      link.download = `christmas-sweaters-${videoCount}-videos.zip`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage(`Complete, ${videoCount} Sweater video${videoCount === 1 ? "" : "s"} with ${videoCount * 5} prompts generated.`);
+      setMessage(`Complete, ${videoCount} Christmas Sweater video${videoCount === 1 ? "" : "s"} with ${videoCount * 5} prompts generated.`);
     } catch (error) {
       setMessage(`Error, ${error.message}`);
     } finally {
@@ -58,8 +58,8 @@ export default function SweaterGenerator() {
   return (
     <section className="clothing-generator">
       <div className="clothing-hero">
-        <div className="eyebrow">SWEATERS</div>
-        <h1>Create <span>Autumn Sweaters.</span></h1>
+        <div className="eyebrow">CHRISTMAS SWEATERS</div>
+        <h1>Create <span>Christmas Sweaters.</span></h1>
 
         <div className="clothing-video-count">
           <div className="selector-label">HOW MANY VIDEOS?</div>
@@ -82,7 +82,7 @@ export default function SweaterGenerator() {
       {videos.length > 0 && (
         <section className="clothing-results">
           <div className="results-header">
-            <div><div className="section-label">GENERATED CONTENT</div><h2>Your Sweater prompts</h2></div>
+            <div><div className="section-label">GENERATED CONTENT</div><h2>Your Christmas Sweater prompts</h2></div>
             <div className="count"><strong>{videos.length * 5}</strong>PROMPTS READY</div>
           </div>
 
