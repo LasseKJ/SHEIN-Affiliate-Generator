@@ -10,6 +10,7 @@ import EssentialsGenerator from "../components/EssentialsGenerator";
 import JacketGenerator from "../components/JacketGenerator";
 import SweaterGenerator from "../components/SweaterGenerator";
 import DressGenerator from "../components/DressGenerator";
+import WeddingGenerator from "../components/WeddingGenerator";
 import BooBasketGenerator from "../components/BooBasketGenerator";
 import StockingGenerator from "../components/StockingGenerator";
 import OrderedVsWornGenerator from "../components/OrderedVsWornGenerator";
@@ -44,6 +45,7 @@ export default function Home() {
             <button className={`content-type-button ${contentType === "essentials" ? "active" : ""}`} onClick={() => changeContentType("essentials")} type="button"><span>ESSENTIALS</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "sweaters" ? "active" : ""}`} onClick={() => changeContentType("sweaters")} type="button"><span>CHRISTMAS SWEATERS</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "dresses" ? "active" : ""}`} onClick={() => changeContentType("dresses")} type="button"><span>DRESSES</span><span className="selector-arrow">→</span></button>
+            <button className={`content-type-button ${contentType === "wedding" ? "active" : ""}`} onClick={() => changeContentType("wedding")} type="button"><span>WEDDING</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "jackets" ? "active" : ""}`} onClick={() => changeContentType("jackets")} type="button"><span>JACKETS</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "booBasket" ? "active" : ""}`} onClick={() => changeContentType("booBasket")} type="button"><span>BOO BASKET</span><span className="selector-arrow">→</span></button>
           </div>
@@ -56,6 +58,7 @@ export default function Home() {
         {contentType === "essentials" && <EssentialsGenerator />}
         {contentType === "sweaters" && <SweaterGenerator />}
         {contentType === "dresses" && <DressGenerator />}
+        {contentType === "wedding" && <WeddingGenerator />}
         {contentType === "jackets" && <JacketGenerator />}
         {contentType === "booBasket" && <BooBasketGenerator />}
 
