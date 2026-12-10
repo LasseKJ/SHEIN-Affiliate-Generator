@@ -61,7 +61,7 @@ export default function DressGenerator() {
   return (
     <section className="clothing-generator">
       <div className="clothing-hero">
-        <h1>Dress <span>Generator</span></h1>
+        <h1>Elegant <span>Dress Generator</span></h1>
         <div className="clothing-video-count">
           <div className="selector-label">ANTAL VIDEOER</div>
           <div className="video-count-grid">
