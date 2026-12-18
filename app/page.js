@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import SquishyGenerator from "../components/SquishyGenerator";
+import Squishy2Generator from "../components/Squishy2Generator";
 import AutumnGenerator from "../components/AutumnGenerator";
 import WinterGenerator from "../components/WinterGenerator";
 import PhoneCaseGenerator from "../components/PhoneCaseGenerator";
@@ -39,6 +40,7 @@ export default function Home() {
             <button className={`content-type-button ${contentType === "stocking" ? "active" : ""}`} onClick={() => changeContentType("stocking")} type="button"><span>CHRISTMAS VIDEOS</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "christmasWishList" ? "active" : ""}`} onClick={() => changeContentType("christmasWishList")} type="button"><span>CHRISTMAS WISH LIST</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "squishy" ? "active" : ""}`} onClick={() => changeContentType("squishy")} type="button"><span>SQUISHY POST</span><span className="selector-arrow">→</span></button>
+            <button className={`content-type-button ${contentType === "squishy2" ? "active" : ""}`} onClick={() => changeContentType("squishy2")} type="button"><span>SQUISHY 2</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "clothing" ? "active" : ""}`} onClick={() => changeContentType("clothing")} type="button"><span>CLOTHING</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "orderedVsWorn" ? "active" : ""}`} onClick={() => changeContentType("orderedVsWorn")} type="button"><span>WHAT I ORDERED</span><span className="selector-arrow">→</span></button>
             <button className={`content-type-button ${contentType === "phoneCases" ? "active" : ""}`} onClick={() => changeContentType("phoneCases")} type="button"><span>PHONE CASES</span><span className="selector-arrow">→</span></button>
@@ -52,6 +54,7 @@ export default function Home() {
         </section>
 
         {contentType === "squishy" && <SquishyGenerator />}
+        {contentType === "squishy2" && <Squishy2Generator />}
         {contentType === "stocking" && <StockingGenerator />}
         {contentType === "christmasWishList" && <ChristmasWishListGenerator />}
         {contentType === "phoneCases" && <PhoneCaseGenerator />}

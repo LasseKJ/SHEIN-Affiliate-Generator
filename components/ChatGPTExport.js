@@ -15,7 +15,7 @@ export function downloadExport(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function ChatGPTExport({ category, videos, templates, disabled = false }) {
+export default function ChatGPTExport({ category, filenamePrefix = category, videos, templates, disabled = false }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   if (!videos.length) return null;
@@ -25,7 +25,7 @@ export default function ChatGPTExport({ category, videos, templates, disabled = 
     setBusy(true);
     try {
       const blob = await createChatGPTZip(category, videos, setMessage, templates);
-      downloadExport(blob, `${category}-${videos.length}-videos.zip`);
+      downloadExport(blob, `${filenamePrefix}-${videos.length}-videos.zip`);
       setMessage("ZIP-filen er klar.");
     } catch (error) {
       setMessage(`ZIP mislykkedes: ${error.message} Prøv igen med Download ZIP.`);

@@ -14,7 +14,8 @@ const VIDEO_COUNTS = [
   32
 ];
 
-export default function SquishyGenerator() {
+export default function SquishyGenerator({ variant = "squishy" } = {}) {
+  const isSquishy2 = variant === "squishy2";
   const [exportTemplates, setExportTemplates] = useState({});
   const [message, setMessage] =
     useState("");
@@ -77,7 +78,7 @@ export default function SquishyGenerator() {
     try {
       const response =
         await fetch(
-          "/api/generate",
+          isSquishy2 ? "/api/generate-squishy-2" : "/api/generate",
           {
             method: "POST",
             headers: {
@@ -151,7 +152,7 @@ export default function SquishyGenerator() {
       link.href = url;
 
       link.download =
-        `shein-squishy-${videoCount}-videos.zip`;
+        `shein-${isSquishy2 ? "squishy-2" : "squishy"}-${videoCount}-videos.zip`;
 
       link.style.display =
         "none";
@@ -189,13 +190,13 @@ export default function SquishyGenerator() {
     <section className="squishy-generator">
       <section className="hero">
         <div className="eyebrow">
-          CONTENT GENERATOR
+          {isSquishy2 ? "SQUISHY 2 GENERATOR" : "CONTENT GENERATOR"}
         </div>
 
         <h1>
           SHEIN Affiliate
           <br />
-          <span>Generator</span>
+          <span>{isSquishy2 ? "Squishy 2" : "Generator"}</span>
         </h1>
 
 
@@ -247,7 +248,7 @@ export default function SquishyGenerator() {
         )}
       </section>
 
-      <ChatGPTExport category="squishy" videos={videos} disabled={loading} templates={exportTemplates} />
+      <ChatGPTExport category="squishy" filenamePrefix={isSquishy2 ? "squishy-2" : "squishy"} videos={videos} disabled={loading} templates={exportTemplates} />
 
       {videos.length > 0 && (
         <section className="results">
