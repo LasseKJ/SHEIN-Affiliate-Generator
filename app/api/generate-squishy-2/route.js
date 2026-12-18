@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import {
-  getSquishy2Products
+  getSquishy2Selections
 } from "../../../lib/googleSheets";
 
 import {
@@ -71,6 +71,7 @@ export async function POST(
       includeNewUserSlides: true
     };
 
+    const selections = await getSquishy2Selections(videoCount);
     const videos = [];
 
     for (
@@ -79,8 +80,7 @@ export async function POST(
       videoCount;
       videoIndex++
     ) {
-      // Select independently: products may recur across videos, never within one.
-      const videoProducts = await getSquishy2Products(9);
+      const { subcat, videoProducts } = selections[videoIndex];
 
       if (!videoProducts || videoProducts.length !== 9) {
         throw new Error("Der blev ikke valgt præcis 9 produkter til videoen.");
@@ -92,7 +92,7 @@ export async function POST(
         );
 
       const coverPrompt =
-        createCoverPrompt();
+        createCoverPrompt(subcat);
 
       const groups = [
         videoProducts.slice(
@@ -112,6 +112,7 @@ export async function POST(
       ];
 
       videos.push({
+        subcat,
         videoNumber:
           videoIndex + 1,
 
